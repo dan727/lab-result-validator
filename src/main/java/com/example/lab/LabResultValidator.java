@@ -15,7 +15,7 @@ public class LabResultValidator {
         if (value < low) {
             return Flag.LOW;
         }
-        if (value > high) {
+        if (value >= high) {
             return Flag.HIGH;
         }
         return Flag.NORMAL;

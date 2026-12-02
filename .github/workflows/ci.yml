@@ -25,10 +25,10 @@ jobs:
     # STEPS: run in order; if one fails, the job stops and goes red
     steps:
       - name: Check out the code
-        uses: actions/checkout@v4          # "uses" = a prebuilt action from the marketplace
+        uses: actions/checkout@v5          # "uses" = a prebuilt action from the marketplace
 
       - name: Set up Java ${{ matrix.java }}
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
@@ -39,7 +39,7 @@ jobs:
 
       - name: Upload test reports
         if: always()                       # upload even when tests fail, that's when you need them
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: surefire-reports-java-${{ matrix.java }}
           path: target/surefire-reports/
@@ -49,8 +49,8 @@ jobs:
     needs: test                            # dependency between jobs: test -> package
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'

@@ -17,6 +17,7 @@ jobs:
 
     # MATRIX: run this same job once per Java version, in parallel
     strategy:
+      fail-fast: false
       matrix:
         java: [ '17', '21' ]
 

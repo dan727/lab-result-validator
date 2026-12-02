@@ -1,0 +1,64 @@
+# The name shown in the GitHub "Actions" tab
+name: CI
+
+# ---- TRIGGERS: when does this pipeline run? ----
+on:
+  push:
+    branches: [ main ]        # every push to main
+  pull_request:
+    branches: [ main ]        # every PR that targets main (this is the "PR check")
+  workflow_dispatch:          # adds a "Run workflow" button in the Actions tab
+
+# ---- JOBS: each job runs on a fresh virtual machine (a "runner") ----
+jobs:
+
+  test:
+    runs-on: ubuntu-latest
+
+    # MATRIX: run this same job once per Java version, in parallel
+    strategy:
+      matrix:
+        java: [ '17', '21' ]
+
+    name: Test on Java ${{ matrix.java }}
+
+    # STEPS: run in order; if one fails, the job stops and goes red
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4          # "uses" = a prebuilt action from the marketplace
+
+      - name: Set up Java ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven                     # caches ~/.m2 so later runs are faster
+
+      - name: Run tests
+        run: mvn -B test                   # "run" = a plain shell command; -B = batch mode (clean logs)
+
+      - name: Upload test reports
+        if: always()                       # upload even when tests fail, that's when you need them
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports-java-${{ matrix.java }}
+          path: target/surefire-reports/
+
+  # A second job that only runs after every "test" job passes
+  package:
+    needs: test                            # dependency between jobs: test -> package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build the jar
+        run: mvn -B package -DskipTests
+      - name: Upload the jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-jar
+          path: target/*.jar
